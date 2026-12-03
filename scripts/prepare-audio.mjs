@@ -3,15 +3,496 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 
 const AUDIO_DIR = path.resolve('public/audio');
+const TMP_TTS_DIR = path.resolve('public/audio/_tts_tmp');
 const PROPS_PATH = path.resolve('render-props.json');
 
 fs.mkdirSync(AUDIO_DIR, {recursive: true});
 
 const SAMPLE_RATE = 44100;
+const FPS = 30;
+
+const SCENE_LABELS = [
+  '01 • Masalah Gaji',
+  '02 • Kebocoran Halus',
+  '03 • Pembagi Otomatis',
+  '04 • Alarm Over Budget',
+  '05 • 7 Tab Lengkap',
+  '06 • Promo Lynk.id',
+];
+
+const EXPRESSION_STYLES = {
+  shocked:
+    'Ucapkan dalam Bahasa Indonesia yang natural dengan nada kaget, ekspresif, dan relatable seperti konten kreator TikTok',
+  explaining:
+    'Ucapkan dalam Bahasa Indonesia yang natural dengan nada santai, ramah, jelas, dan meyakinkan seperti teman berbagi tips finansial',
+  pointing:
+    'Ucapkan dalam Bahasa Indonesia yang natural dengan nada rapi, antusias, dan informatif seperti presenter muda',
+  warning:
+    'Ucapkan dalam Bahasa Indonesia yang natural dengan nada tegas dan memperingatkan dengan jelas',
+  excited:
+    'Ucapkan dalam Bahasa Indonesia yang natural dengan nada semangat, ceria, dan persuasif untuk mengajak penonton',
+};
+
+const SCRIPT_LINES = [
+  {
+    id: 1,
+    sceneIndex: 0,
+    text: 'Baru tanggal 15... tapi saldo rekening udah tinggal segini?!',
+    spokenText: 'Baru tanggal lima belas, tapi saldo rekening udah tinggal segini?!',
+    highlight: 'tanggal 15',
+    expression: 'shocked',
+  },
+  {
+    id: 2,
+    sceneIndex: 0,
+    text: 'Tiap bulan rasanya gaji cuma numpang lewat doang ya!',
+    highlight: 'numpang lewat',
+    expression: 'shocked',
+  },
+  {
+    id: 3,
+    sceneIndex: 1,
+    text: 'Aslinya, bukan karena gajimu kurang — tapi karena nggak langsung dibagi posnya.',
+    highlight: 'nggak langsung dibagi',
+    expression: 'explaining',
+  },
+  {
+    id: 4,
+    sceneIndex: 1,
+    text: 'Akhirnya bocor halus ke kopi, checkout impulsif, sampai cicilan yang menumpuk!',
+    highlight: 'bocor halus',
+    expression: 'warning',
+  },
+  {
+    id: 5,
+    sceneIndex: 2,
+    text: 'Makanya, mulai gajian besok pakai sistem otomatis ini dari KalaDigital.',
+    spokenText: 'Makanya, mulai gajian besok pakai sistem otomatis ini dari Kala Digital.',
+    highlight: 'sistem otomatis',
+    expression: 'pointing',
+  },
+  {
+    id: 6,
+    sceneIndex: 2,
+    text: 'Kamu cukup ketik angka gajimu di kotak kuning — mau 5 juta atau 8 juta...',
+    spokenText: 'Kamu cukup ketik angka gajimu di kotak kuning, mau lima juta atau delapan juta.',
+    highlight: 'kotak kuning',
+    expression: 'pointing',
+  },
+  {
+    id: 7,
+    sceneIndex: 2,
+    text: 'Kebutuhan, jajan, tabungan, cicilan, dan grafik 12 bulan langsung kebagi otomatis!',
+    spokenText:
+      'Kebutuhan, jajan, tabungan, cicilan, dan grafik dua belas bulan langsung kebagi otomatis!',
+    highlight: 'langsung kebagi otomatis',
+    expression: 'excited',
+  },
+  {
+    id: 8,
+    sceneIndex: 3,
+    text: 'Yang paling ampuh: ada rem otomatis biar kamu nggak kalap belanja!',
+    highlight: 'rem otomatis',
+    expression: 'explaining',
+  },
+  {
+    id: 9,
+    sceneIndex: 3,
+    text: 'Tinggal catat jajan di jurnal harian — butuh kurang dari 2 menit sehari kok!',
+    spokenText: 'Tinggal catat jajan di jurnal harian, butuh kurang dari dua menit sehari kok!',
+    highlight: '2 menit sehari',
+    expression: 'pointing',
+  },
+  {
+    id: 10,
+    sceneIndex: 3,
+    text: 'Begitu jatah jajan lewat batas, alarm OVER BUDGET langsung nyala merah!',
+    highlight: 'OVER BUDGET',
+    expression: 'warning',
+  },
+  {
+    id: 11,
+    sceneIndex: 4,
+    text: 'Total ada 7 tab otomatis plus 7 grafik visual dalam satu file rapi.',
+    spokenText: 'Total ada tujuh tab otomatis plus tujuh grafik visual dalam satu file rapi.',
+    highlight: '7 tab otomatis',
+    expression: 'pointing',
+  },
+  {
+    id: 12,
+    sceneIndex: 4,
+    text: 'Mulai dari target Dana Darurat, hitung kapan bebas utang, sampai Kekayaan Bersih.',
+    highlight: 'bebas utang',
+    expression: 'excited',
+  },
+  {
+    id: 13,
+    sceneIndex: 4,
+    text: 'Bisa dipakai di Excel laptop maupun Google Sheets di HP — tanpa jago rumus!',
+    highlight: 'Excel & Google Sheets',
+    expression: 'explaining',
+  },
+  {
+    id: 14,
+    sceneIndex: 5,
+    text: 'Mumpung promo peluncuran, cuma 49 ribu aja — sekali bayar pakai selamanya!',
+    spokenText:
+      'Mumpung promo peluncuran, cuma empat puluh sembilan ribu aja, sekali bayar pakai selamanya!',
+    highlight: 'cuma 49 ribu',
+    expression: 'excited',
+  },
+  {
+    id: 15,
+    sceneIndex: 5,
+    text: 'Mau coba yang versi GRATIS nol rupiah dulu? Ada juga di paling atas etalase!',
+    highlight: 'GRATIS nol rupiah',
+    expression: 'pointing',
+  },
+  {
+    id: 16,
+    sceneIndex: 5,
+    text: 'Langsung klik link di bio @kaladigital.id sekarang sebelum harga normal!',
+    spokenText: 'Langsung klik link di bio Kala Digital sekarang sebelum harga normal!',
+    highlight: '@kaladigital.id',
+    expression: 'excited',
+  },
+];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function getAudioDurationSec(filePath) {
+  const out = execFileSync(
+    'ffprobe',
+    [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'default=noprint_wrappers=1:nokey=1',
+      filePath,
+    ],
+    {encoding: 'utf8'}
+  ).trim();
+  return parseFloat(out);
+}
+
+function createSilenceWav(outPath, durationSec) {
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-f',
+      'lavfi',
+      '-i',
+      `anullsrc=r=${SAMPLE_RATE}:cl=stereo`,
+      '-t',
+      durationSec.toFixed(3),
+      '-c:a',
+      'pcm_s16le',
+      outPath,
+    ],
+    {stdio: 'ignore'}
+  );
+}
 
 /**
- * Write a stereo 16-bit PCM WAV file from Float32Array samples [-1, 1]
+ * Call Gemini 2.5 Flash Preview TTS (Free Tier compatible!) with retry on 429
  */
+async function generateGeminiLineWav(apiKey, voiceName, text, expression, outWavPath) {
+  const stylePrompt = EXPRESSION_STYLES[expression] || EXPRESSION_STYLES.explaining;
+  const fullPrompt = `${stylePrompt}: "${text}"`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  let lastErr;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        contents: [{parts: [{text: fullPrompt}]}],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName,
+              },
+            },
+          },
+        },
+      }),
+    });
+
+    if (res.status === 429 || res.status >= 500) {
+      const errText = await res.text();
+      lastErr = new Error(`Gemini TTS HTTP ${res.status}: ${errText}`);
+      const waitMs = attempt * 18000;
+      console.log(`[Gemini TTS] Rate limit / temporary error (${res.status}). Waiting ${waitMs / 1000}s before retry ${attempt}/5...`);
+      await sleep(waitMs);
+      continue;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini TTS API error (${res.status}): ${errText}`);
+    }
+
+    const json = await res.json();
+    const inlineData = json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+    if (!inlineData?.data) {
+      throw new Error(`Gemini TTS returned no audio data: ${JSON.stringify(json).slice(0, 400)}`);
+    }
+
+    const mime = inlineData.mimeType || 'audio/L16;codec=pcm;rate=24000';
+    const rateMatch = mime.match(/rate=(\d+)/);
+    const inputRate = rateMatch ? rateMatch[1] : '24000';
+    const rawBuf = Buffer.from(inlineData.data, 'base64');
+
+    const rawPath = outWavPath.replace(/\.wav$/, '.pcm');
+    fs.writeFileSync(rawPath, rawBuf);
+
+    if (mime.includes('L16') || mime.includes('pcm')) {
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-f',
+          's16le',
+          '-ar',
+          inputRate,
+          '-ac',
+          '1',
+          '-i',
+          rawPath,
+          '-ar',
+          String(SAMPLE_RATE),
+          '-ac',
+          '2',
+          '-af',
+          'silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB',
+          '-c:a',
+          'pcm_s16le',
+          outWavPath,
+        ],
+        {stdio: 'ignore'}
+      );
+    } else {
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-i',
+          rawPath,
+          '-ar',
+          String(SAMPLE_RATE),
+          '-ac',
+          '2',
+          '-af',
+          'silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB',
+          '-c:a',
+          'pcm_s16le',
+          outWavPath,
+        ],
+        {stdio: 'ignore'}
+      );
+    }
+
+    fs.unlinkSync(rawPath);
+    return;
+  }
+
+  throw lastErr || new Error('Gemini TTS failed after retries.');
+}
+
+async function generateElevenLabsLineWav(apiKey, voiceId, text, outWavPath) {
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+    {
+      method: 'POST',
+      headers: {
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'audio/mpeg',
+      },
+      body: JSON.stringify({
+        text,
+        model_id: 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: 0.48,
+          similarity_boost: 0.82,
+          style: 0.25,
+          use_speaker_boost: true,
+        },
+      }),
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`ElevenLabs API error (${res.status}): ${errText}`);
+  }
+
+  const rawMp3 = outWavPath.replace(/\.wav$/, '.mp3');
+  const arrayBuffer = await res.arrayBuffer();
+  fs.writeFileSync(rawMp3, Buffer.from(arrayBuffer));
+
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-i',
+      rawMp3,
+      '-ar',
+      String(SAMPLE_RATE),
+      '-ac',
+      '2',
+      '-af',
+      'silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB',
+      '-c:a',
+      'pcm_s16le',
+      outWavPath,
+    ],
+    {stdio: 'ignore'}
+  );
+  fs.unlinkSync(rawMp3);
+}
+
+/**
+ * Shared auto-sync builder: generates each sentence, measures exact duration,
+ * stitches with tight studio pauses, and computes exact Remotion scene/cue/SFX frames!
+ */
+async function buildAutoSyncedVoiceover(providerLabel, synthesizeLineFn, delayBetweenMs = 0) {
+  fs.mkdirSync(TMP_TTS_DIR, {recursive: true});
+
+  const INTRO_GAP = 0.25;
+  const LINE_GAP = 0.22;
+  const SCENE_GAP = 0.42;
+  const OUTRO_GAP = 1.2;
+
+  const concatParts = [];
+  const cues = [];
+  const sceneBounds = new Map();
+
+  const introSil = path.join(TMP_TTS_DIR, 'sil_intro.wav');
+  createSilenceWav(introSil, INTRO_GAP);
+  concatParts.push(introSil);
+
+  let cursorSec = INTRO_GAP;
+
+  for (let i = 0; i < SCRIPT_LINES.length; i++) {
+    const line = SCRIPT_LINES[i];
+    const textToSpeak = line.spokenText || line.text;
+    const lineWav = path.join(TMP_TTS_DIR, `line_${line.id}.wav`);
+
+    console.log(`[${providerLabel}] Line ${line.id}/${SCRIPT_LINES.length}: "${textToSpeak}"`);
+    await synthesizeLineFn(textToSpeak, line.expression, lineWav);
+
+    const dur = getAudioDurationSec(lineWav);
+    const startSec = Number(cursorSec.toFixed(2));
+    const endSec = Number((cursorSec + dur).toFixed(2));
+
+    cues.push({
+      id: line.id,
+      sceneIndex: line.sceneIndex,
+      startSec,
+      endSec,
+      text: line.text,
+      highlight: line.highlight,
+      expression: line.expression,
+    });
+
+    if (!sceneBounds.has(line.sceneIndex)) {
+      sceneBounds.set(line.sceneIndex, {startSec, endSec});
+    } else {
+      sceneBounds.get(line.sceneIndex).endSec = endSec;
+    }
+
+    concatParts.push(lineWav);
+    cursorSec += dur;
+
+    const nextLine = SCRIPT_LINES[i + 1];
+    if (nextLine) {
+      const gap = nextLine.sceneIndex !== line.sceneIndex ? SCENE_GAP : LINE_GAP;
+      const silPath = path.join(TMP_TTS_DIR, `sil_${line.id}.wav`);
+      createSilenceWav(silPath, gap);
+      concatParts.push(silPath);
+      cursorSec += gap;
+
+      if (delayBetweenMs > 0) {
+        await sleep(delayBetweenMs);
+      }
+    }
+  }
+
+  const outroSil = path.join(TMP_TTS_DIR, 'sil_outro.wav');
+  createSilenceWav(outroSil, OUTRO_GAP);
+  concatParts.push(outroSil);
+  cursorSec += OUTRO_GAP;
+
+  const listFile = path.join(TMP_TTS_DIR, 'concat.txt');
+  fs.writeFileSync(
+    listFile,
+    concatParts.map((p) => `file '${p.replace(/\\/g, '/')}'`).join('\n')
+  );
+
+  const voOut = path.join(AUDIO_DIR, 'vo_video1_ready.mp3');
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      listFile,
+      '-af',
+      'loudnorm=I=-16:TP=-1.5:LRA=11',
+      '-codec:a',
+      'libmp3lame',
+      '-q:a',
+      '2',
+      voOut,
+    ],
+    {stdio: 'inherit'}
+  );
+
+  fs.rmSync(TMP_TTS_DIR, {recursive: true, force: true});
+
+  const totalFrames = Math.max(1560, Math.ceil(cursorSec * FPS));
+
+  const scenes = [];
+  for (let s = 0; s < SCENE_LABELS.length; s++) {
+    const fromFrame =
+      s === 0
+        ? 0
+        : Math.max(0, Math.round((sceneBounds.get(s).startSec - 0.12) * FPS));
+    scenes.push({from: fromFrame, duration: 0, label: SCENE_LABELS[s]});
+  }
+  for (let s = 0; s < scenes.length; s++) {
+    const nextFrom = s + 1 < scenes.length ? scenes[s + 1].from : totalFrames;
+    scenes[s].duration = Math.max(30, nextFrom - scenes[s].from);
+  }
+
+  const cue6 = cues.find((c) => c.id === 6);
+  const cue10 = cues.find((c) => c.id === 10);
+  const cue14 = cues.find((c) => c.id === 14);
+  const sfx = {
+    hookAlert: 60,
+    salaryChime: cue6 ? Math.round((cue6.startSec + 0.5) * FPS) : scenes[2].from + 120,
+    overBudgetAlert: cue10 ? Math.round((cue10.startSec + 0.8) * FPS) : scenes[3].from + 220,
+    offerChime: cue14 ? Math.round((cue14.startSec + 0.4) * FPS) : scenes[5].from + 35,
+    transitions: scenes.slice(1).map((sc) => Math.max(0, sc.from - 2)),
+  };
+
+  console.log(
+    `[${providerLabel}] Auto-sync complete! Total duration: ${cursorSec.toFixed(2)}s (${totalFrames} frames)`
+  );
+
+  return {totalFrames, cues, scenes, sfx};
+}
+
 function writeStereoWav(filePath, left, right) {
   const numFrames = left.length;
   const bytesPerSample = 2;
@@ -24,7 +505,7 @@ function writeStereoWav(filePath, left, right) {
   buffer.write('WAVE', 8);
   buffer.write('fmt ', 12);
   buffer.writeUInt32LE(16, 16);
-  buffer.writeUInt16LE(1, 20); // PCM
+  buffer.writeUInt16LE(1, 20);
   buffer.writeUInt16LE(numChannels, 22);
   buffer.writeUInt32LE(SAMPLE_RATE, 24);
   buffer.writeUInt32LE(SAMPLE_RATE * numChannels * bytesPerSample, 28);
@@ -49,17 +530,12 @@ function wavToMp3(wavPath, mp3Path) {
   execFileSync(
     'ffmpeg',
     ['-y', '-i', wavPath, '-codec:a', 'libmp3lame', '-q:a', '3', mp3Path],
-    {stdio: 'inherit'}
+    {stdio: 'ignore'}
   );
   fs.unlinkSync(wavPath);
 }
 
-/**
- * Generate a warm, upbeat, copyright-free corporate/fintech lo-fi BGM (60s)
- * Progression: Cmaj7 -> Am7 -> Fmaj7 -> G6 at 105 BPM
- */
-function generateDefaultBgm(outMp3) {
-  const durationSec = 80;
+function generateDefaultBgm(outMp3, durationSec = 85) {
   const totalSamples = SAMPLE_RATE * durationSec;
   const left = new Float32Array(totalSamples);
   const right = new Float32Array(totalSamples);
@@ -68,16 +544,14 @@ function generateDefaultBgm(outMp3) {
   const beatDur = 60 / bpm;
   const barDur = beatDur * 4;
 
-  // Chord frequencies (Hz)
   const chords = [
-    [261.63, 329.63, 392.0, 493.88], // Cmaj7
-    [220.0, 261.63, 329.63, 392.0],  // Am7
-    [174.61, 220.0, 261.63, 329.63], // Fmaj7
-    [196.0, 246.94, 293.66, 329.63], // G6
+    [261.63, 329.63, 392.0, 493.88],
+    [220.0, 261.63, 329.63, 392.0],
+    [174.61, 220.0, 261.63, 329.63],
+    [196.0, 246.94, 293.66, 329.63],
   ];
   const bassNotes = [130.81, 110.0, 87.31, 98.0];
 
-  // Deterministic pseudo-random for soft shaker texture
   let seed = 1337;
   const nextRand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -95,7 +569,6 @@ function generateDefaultBgm(outMp3) {
     const chord = chords[chordIdx];
     const bassFreq = bassNotes[chordIdx];
 
-    // Warm electric piano pad with gentle bar swell
     const padEnv =
       Math.min(1, barTime / 0.12) * Math.exp(-barTime * 0.45) * 0.7 + 0.3;
     let padL = 0;
@@ -112,19 +585,16 @@ function generateDefaultBgm(outMp3) {
     padL = (padL / chord.length) * padEnv * 0.28;
     padR = (padR / chord.length) * padEnv * 0.28;
 
-    // Gentle plucked arpeggio on eighth notes
     const arpIdx = Math.floor(t / (beatDur / 2)) % chord.length;
     const arpFreq = chord[arpIdx] * 2;
     const arpEnv = Math.exp(-eighthPos * 5.5);
     const arp = Math.sin(2 * Math.PI * arpFreq * t) * arpEnv * 0.11;
 
-    // Warm sub-bass pulse on beats 1 and 3
     const beatInBar = Math.floor(barTime / beatDur);
     const bassEnv =
       beatInBar === 0 || beatInBar === 2 ? Math.exp(-beatPos * 3.8) : 0.15;
     const bass = Math.sin(2 * Math.PI * bassFreq * t) * bassEnv * 0.26;
 
-    // Soft muted kick on beats 1 and 3
     let kick = 0;
     if ((beatInBar === 0 || beatInBar === 2) && beatPos < 0.22) {
       const kt = beatPos * beatDur;
@@ -132,7 +602,6 @@ function generateDefaultBgm(outMp3) {
       kick = Math.sin(2 * Math.PI * kFreq * kt) * Math.exp(-kt * 22) * 0.28;
     }
 
-    // Soft shaker on off-beats
     const shakerEnv = Math.exp(-eighthPos * 24);
     const shaker = nextRand() * shakerEnv * 0.025;
 
@@ -145,11 +614,7 @@ function generateDefaultBgm(outMp3) {
   wavToMp3(tmpWav, outMp3);
 }
 
-/**
- * Generate subtle studio UI SFX: chime, alert, whoosh
- */
 function generateSfx() {
-  // 1. Pleasant success chime (C6 -> E6 -> G6)
   {
     const dur = 0.9;
     const n = Math.floor(SAMPLE_RATE * dur);
@@ -177,7 +642,6 @@ function generateSfx() {
     wavToMp3(wav, path.join(AUDIO_DIR, 'sfx_chime.mp3'));
   }
 
-  // 2. Soft double-beep alert (Over Budget / Saldo Kritis)
   {
     const dur = 0.65;
     const n = Math.floor(SAMPLE_RATE * dur);
@@ -199,7 +663,6 @@ function generateSfx() {
     wavToMp3(wav, path.join(AUDIO_DIR, 'sfx_alert.mp3'));
   }
 
-  // 3. Soft transition whoosh
   {
     const dur = 0.45;
     const n = Math.floor(SAMPLE_RATE * dur);
@@ -211,7 +674,6 @@ function generateSfx() {
       const t = i / SAMPLE_RATE;
       seed = (seed * 16807) % 2147483647;
       const white = (seed / 2147483647) * 2 - 1;
-      // Simple low-pass filter sweep
       const env = Math.sin((t / dur) * Math.PI);
       prev = prev * 0.88 + white * 0.12;
       const v = prev * env * 0.55;
@@ -234,69 +696,102 @@ function findFirstExisting(baseName, exts) {
   return null;
 }
 
-// 1. Prepare User Voiceover if present
-const voSource = findFirstExisting('vo_video1', ['mp3', 'wav', 'm4a', 'ogg', 'aac']);
-let hasVoiceover = false;
-if (voSource) {
-  console.log(`Found user voiceover: ${voSource}`);
-  const voOut = path.join(AUDIO_DIR, 'vo_video1_ready.mp3');
-  // Clean vocal processing: highpass 85Hz + gentle noise reduction (afftdn) + loudness normalization
-  execFileSync(
-    'ffmpeg',
-    [
-      '-y',
-      '-i',
-      voSource,
-      '-af',
-      'highpass=f=85,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11',
-      '-codec:a',
-      'libmp3lame',
-      '-q:a',
-      '2',
-      voOut,
-    ],
-    {stdio: 'inherit'}
-  );
-  hasVoiceover = true;
-} else {
-  console.log('No custom voiceover found in public/audio/vo_video1.* — rendering with BGM + SFX only.');
+async function main() {
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const geminiVoice = (process.env.GEMINI_VOICE_NAME || 'Puck').trim();
+  const elevenKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+  const elevenVoiceId = (process.env.ELEVENLABS_VOICE_ID || '').trim();
+
+  let hasVoiceover = false;
+  let dynamicTimings = {};
+
+  // PRIORITY 1: Google AI Studio Gemini TTS (Free Tier, expressive per-line Indonesian, 0% noise, 100% auto-sync!)
+  if (geminiKey) {
+    console.log(`Gemini API key detected — generating expressive Indonesian TTS (voice: ${geminiVoice}) with auto-sync...`);
+    dynamicTimings = await buildAutoSyncedVoiceover(
+      'Gemini TTS',
+      (text, expression, outWav) =>
+        generateGeminiLineWav(geminiKey, geminiVoice, text, expression, outWav),
+      2800 // Gentle spacing for Free Tier RPM safety
+    );
+    hasVoiceover = true;
+  } else if (elevenKey && elevenVoiceId) {
+    // PRIORITY 2: ElevenLabs Voice Cloning
+    console.log('ElevenLabs credentials detected — generating cloned voiceover with auto-sync...');
+    dynamicTimings = await buildAutoSyncedVoiceover(
+      'ElevenLabs',
+      (text, _expression, outWav) =>
+        generateElevenLabsLineWav(elevenKey, elevenVoiceId, text, outWav),
+      300
+    );
+    hasVoiceover = true;
+  } else {
+    // PRIORITY 3: Fallback to recorded vo_video1.* file in public/audio/
+    const voSource = findFirstExisting('vo_video1', ['mp3', 'wav', 'm4a', 'ogg', 'aac']);
+    if (voSource) {
+      console.log(`Found recorded voiceover: ${voSource}`);
+      const voOut = path.join(AUDIO_DIR, 'vo_video1_ready.mp3');
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-i',
+          voSource,
+          '-af',
+          'highpass=f=85,afftdn=nf=-25,loudnorm=I=-16:TP=-1.5:LRA=11',
+          '-codec:a',
+          'libmp3lame',
+          '-q:a',
+          '2',
+          voOut,
+        ],
+        {stdio: 'inherit'}
+      );
+      hasVoiceover = true;
+    } else {
+      console.log('No TTS API key or vo_video1.* found — rendering with BGM + SFX only.');
+    }
+  }
+
+  const bgmSource = findFirstExisting('bgm', ['mp3', 'wav', 'm4a', 'ogg']);
+  const bgmOut = path.join(AUDIO_DIR, 'bgm_ready.mp3');
+  if (bgmSource) {
+    console.log(`Found custom BGM: ${bgmSource}`);
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-i',
+        bgmSource,
+        '-af',
+        'loudnorm=I=-18:TP=-2:LRA=11',
+        '-codec:a',
+        'libmp3lame',
+        '-q:a',
+        '3',
+        bgmOut,
+      ],
+      {stdio: 'inherit'}
+    );
+  } else {
+    console.log('Generating upbeat copyright-free corporate/fintech BGM...');
+    generateDefaultBgm(bgmOut, 85);
+  }
+
+  console.log('Generating studio SFX (chime, alert, whoosh)...');
+  generateSfx();
+
+  const props = {
+    hasVoiceover,
+    hasBgm: true,
+    hasSfx: true,
+    ...dynamicTimings,
+  };
+  fs.writeFileSync(PROPS_PATH, JSON.stringify(props, null, 2));
+  console.log('Audio preparation complete!');
 }
 
-// 2. Prepare Background Music (custom or auto-synthesized)
-const bgmSource = findFirstExisting('bgm', ['mp3', 'wav', 'm4a', 'ogg']);
-const bgmOut = path.join(AUDIO_DIR, 'bgm_ready.mp3');
-if (bgmSource) {
-  console.log(`Found custom BGM: ${bgmSource}`);
-  execFileSync(
-    'ffmpeg',
-    [
-      '-y',
-      '-i',
-      bgmSource,
-      '-af',
-      'loudnorm=I=-18:TP=-2:LRA=11',
-      '-codec:a',
-      'libmp3lame',
-      '-q:a',
-      '3',
-      bgmOut,
-    ],
-    {stdio: 'inherit'}
-  );
-} else {
-  console.log('Generating upbeat copyright-free corporate/fintech BGM...');
-  generateDefaultBgm(bgmOut);
-}
-
-// 3. Generate Studio UI SFX
-console.log('Generating studio SFX (chime, alert, whoosh)...');
-generateSfx();
-
-// 4. Write Remotion props JSON
-const props = {
-  hasVoiceover,
-  hasBgm: true,
-  hasSfx: true,
-};
-fs.writeFileSync(PROPS_PATH, JSON.stringify(props, null, 2));
-console.log('Audio preparation complete. Render props:', props);
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

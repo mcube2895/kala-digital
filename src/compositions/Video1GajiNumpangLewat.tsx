@@ -11,7 +11,14 @@ import {
 import {BrandChrome} from '../components/BrandChrome';
 import {KalaNarrator} from '../components/KalaNarrator';
 import {SubtitleBar} from '../components/SubtitleBar';
-import {VIDEO1_CAPTIONS} from '../data/video1Script';
+import {
+  CaptionCue,
+  DEFAULT_SCENE_TIMINGS,
+  DEFAULT_SFX_TIMINGS,
+  SceneTiming,
+  SfxTimings,
+  VIDEO1_CAPTIONS,
+} from '../data/video1Script';
 import {Scene1Hook} from '../scenes/Scene1Hook';
 import {Scene2Pain} from '../scenes/Scene2Pain';
 import {Scene3SetupDashboard} from '../scenes/Scene3SetupDashboard';
@@ -23,34 +30,32 @@ export type Video1Props = {
   hasVoiceover: boolean;
   hasBgm: boolean;
   hasSfx: boolean;
+  totalFrames?: number;
+  cues?: CaptionCue[];
+  scenes?: SceneTiming[];
+  sfx?: SfxTimings;
 };
-
-const SCENE_SEGMENTS = [
-  {from: 0, duration: 240, label: '01 • Masalah Gaji'},
-  {from: 240, duration: 300, label: '02 • Kebocoran Halus'},
-  {from: 540, duration: 465, label: '03 • Pembagi Otomatis'},
-  {from: 1005, duration: 390, label: '04 • Alarm Over Budget'},
-  {from: 1395, duration: 420, label: '05 • 7 Tab Lengkap'},
-  {from: 1815, duration: 465, label: '06 • Promo Lynk.id'},
-] as const;
 
 export const Video1GajiNumpangLewat: React.FC<Video1Props> = ({
   hasVoiceover,
   hasBgm,
   hasSfx,
+  cues = VIDEO1_CAPTIONS,
+  scenes = DEFAULT_SCENE_TIMINGS,
+  sfx = DEFAULT_SFX_TIMINGS,
 }) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const currentSec = frame / fps;
 
   // Determine active caption cue and narrator expression
-  const activeCue = VIDEO1_CAPTIONS.find(
+  const activeCue = cues.find(
     (c) => currentSec >= c.startSec && currentSec <= c.endSec
   );
 
   const activeSegment =
-    SCENE_SEGMENTS.find((s) => frame >= s.from && frame < s.from + s.duration) ??
-    SCENE_SEGMENTS[SCENE_SEGMENTS.length - 1];
+    scenes.find((s) => frame >= s.from && frame < s.from + s.duration) ??
+    scenes[scenes.length - 1];
 
   const narratorExpression = activeCue ? activeCue.expression : 'explaining';
   const isNarratorTalking = Boolean(activeCue);
@@ -65,7 +70,6 @@ export const Video1GajiNumpangLewat: React.FC<Video1Props> = ({
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
-    // Duck BGM cleanly when user voiceover is present so narration is crystal clear
     const baseLevel = hasVoiceover ? 0.14 : 0.34;
     return baseLevel * fadeIn * fadeOut;
   };
@@ -75,28 +79,28 @@ export const Video1GajiNumpangLewat: React.FC<Video1Props> = ({
       {/* Background & Persistent KalaDigital Brand Chrome */}
       <BrandChrome sceneLabel={activeSegment.label} />
 
-      {/* 6 Animated Marketing Scenes (Total: 2280 frames = 76 seconds @ 30fps, synced to vo_video1.m4a) */}
-      <Sequence from={0} durationInFrames={240}>
+      {/* 6 Animated Marketing Scenes (Dynamically timed to exact voiceover!) */}
+      <Sequence from={scenes[0].from} durationInFrames={scenes[0].duration}>
         <Scene1Hook />
       </Sequence>
 
-      <Sequence from={240} durationInFrames={300}>
+      <Sequence from={scenes[1].from} durationInFrames={scenes[1].duration}>
         <Scene2Pain />
       </Sequence>
 
-      <Sequence from={540} durationInFrames={465}>
+      <Sequence from={scenes[2].from} durationInFrames={scenes[2].duration}>
         <Scene3SetupDashboard />
       </Sequence>
 
-      <Sequence from={1005} durationInFrames={390}>
+      <Sequence from={scenes[3].from} durationInFrames={scenes[3].duration}>
         <Scene4OverBudget />
       </Sequence>
 
-      <Sequence from={1395} durationInFrames={420}>
+      <Sequence from={scenes[4].from} durationInFrames={scenes[4].duration}>
         <Scene5AllTabs />
       </Sequence>
 
-      <Sequence from={1815} durationInFrames={465}>
+      <Sequence from={scenes[5].from} durationInFrames={scenes[5].duration}>
         <Scene6CTA />
       </Sequence>
 
@@ -116,50 +120,35 @@ export const Video1GajiNumpangLewat: React.FC<Video1Props> = ({
       {/* Synced Kinetic Subtitles (TikTok / IG Reels safe zone) */}
       <SubtitleBar cue={activeCue} />
 
-      {/* AUDIO LAYER 1: Background Music (Auto-generated or custom public/audio/bgm.mp3) */}
+      {/* AUDIO LAYER 1: Background Music */}
       {hasBgm && (
         <Audio src={staticFile('audio/bgm_ready.mp3')} volume={bgmVolume} loop />
       )}
 
-      {/* AUDIO LAYER 2: User's Own Voiceover Narration (public/audio/vo_video1.*) */}
+      {/* AUDIO LAYER 2: Cloned Voiceover / Recorded Voiceover */}
       {hasVoiceover && (
         <Audio src={staticFile('audio/vo_video1_ready.mp3')} volume={1} />
       )}
 
-      {/* AUDIO LAYER 3: Subtle Studio SFX at Key Visual Beats (synced to vo_video1.m4a) */}
+      {/* AUDIO LAYER 3: Subtle Studio SFX at Key Visual Beats */}
       {hasSfx && (
         <>
-          {/* Scene 1 balance alert */}
-          <Sequence from={60} durationInFrames={35}>
-            <Audio src={staticFile('audio/sfx_alert.mp3')} volume={0.32} />
+          <Sequence from={sfx.hookAlert} durationInFrames={35}>
+            <Audio src={staticFile('audio/sfx_alert.mp3')} volume={0.3} />
           </Sequence>
-          {/* Scene transitions */}
-          <Sequence from={238} durationInFrames={24}>
-            <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.28} />
+          {sfx.transitions.map((tFrame, idx) => (
+            <Sequence key={idx} from={Math.max(0, tFrame)} durationInFrames={24}>
+              <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.25} />
+            </Sequence>
+          ))}
+          <Sequence from={sfx.salaryChime} durationInFrames={35}>
+            <Audio src={staticFile('audio/sfx_chime.mp3')} volume={0.34} />
           </Sequence>
-          <Sequence from={538} durationInFrames={24}>
-            <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.28} />
+          <Sequence from={sfx.overBudgetAlert} durationInFrames={35}>
+            <Audio src={staticFile('audio/sfx_alert.mp3')} volume={0.36} />
           </Sequence>
-          {/* Yellow cell salary update chime */}
-          <Sequence from={700} durationInFrames={35}>
-            <Audio src={staticFile('audio/sfx_chime.mp3')} volume={0.35} />
-          </Sequence>
-          <Sequence from={1003} durationInFrames={24}>
-            <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.28} />
-          </Sequence>
-          {/* OVER BUDGET alarm */}
-          <Sequence from={1270} durationInFrames={35}>
-            <Audio src={staticFile('audio/sfx_alert.mp3')} volume={0.38} />
-          </Sequence>
-          <Sequence from={1393} durationInFrames={24}>
-            <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.28} />
-          </Sequence>
-          <Sequence from={1813} durationInFrames={24}>
-            <Audio src={staticFile('audio/sfx_whoosh.mp3')} volume={0.28} />
-          </Sequence>
-          {/* Rp 49.000 Offer reveal chime */}
-          <Sequence from={1850} durationInFrames={40}>
-            <Audio src={staticFile('audio/sfx_chime.mp3')} volume={0.4} />
+          <Sequence from={sfx.offerChime} durationInFrames={40}>
+            <Audio src={staticFile('audio/sfx_chime.mp3')} volume={0.38} />
           </Sequence>
         </>
       )}

@@ -35,6 +35,11 @@ export const RemotionRoot: React.FC = () => {
         width={VIDEO_WIDTH}
         height={VIDEO_HEIGHT}
         defaultProps={defaultVideo1Props}
+        calculateMetadata={({props}) => {
+          return {
+            durationInFrames: props.totalFrames ?? VIDEO1_DURATION_FRAMES,
+          };
+        }}
       />
 
       <Still
