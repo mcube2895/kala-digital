@@ -54,4 +54,5 @@ jobs:
           path: |
             out/video1-gaji-numpang-lewat.mp4
             out/sampul-video1.png
+            public/audio/vo_video1_ready.mp3 
           retention-days: 30
