@@ -87,11 +87,11 @@ export const Scene3SetupDashboard: React.FC = () => {
         </div>
         <div
           style={{
-            background: 'rgba(255,255,255,0.14)',
+            background: COLORS.primary,
             color: COLORS.white,
             fontFamily: FONT_FAMILY,
             fontSize: 22,
-            fontWeight: 700,
+            fontWeight: 800,
             padding: '10px 24px',
             borderRadius: 999,
           }}

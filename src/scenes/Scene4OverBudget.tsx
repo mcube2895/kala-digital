@@ -59,7 +59,7 @@ export const Scene4OverBudget: React.FC = () => {
           fontFamily: FONT_FAMILY,
           fontSize: 52,
           fontWeight: 900,
-          color: COLORS.white,
+          color: COLORS.primaryDark,
           textAlign: 'center',
           lineHeight: 1.15,
           marginBottom: 28,
@@ -68,7 +68,7 @@ export const Scene4OverBudget: React.FC = () => {
       >
         Rem Otomatis Anti
         <br />
-        <span style={{color: COLORS.accentBright}}>Checkout Impulsif!</span>
+        <span style={{color: '#D97706'}}>Checkout Impulsif!</span>
       </div>
 
       {/* Main Budget Control Card */}

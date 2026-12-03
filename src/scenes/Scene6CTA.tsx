@@ -134,19 +134,20 @@ export const Scene6CTA: React.FC = () => {
           marginTop: 24,
           width: '100%',
           maxWidth: 940,
-          background: 'rgba(16, 185, 129, 0.18)',
-          border: '2.5px solid #34D399',
+          background: '#ECFDF5',
+          border: `2.5px solid ${COLORS.emerald}`,
           borderRadius: 24,
           padding: '20px 30px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          boxShadow: '0 10px 24px rgba(16, 185, 129, 0.14)',
           transform: `translateY(${(1 - freePop) * 28}px)`,
           opacity: freePop,
         }}
       >
-        <div style={{fontFamily: FONT_FAMILY, fontSize: 26, fontWeight: 800, color: COLORS.white}}>
-          🎁 Mau coba dulu? Ada versi <span style={{color: '#6EE7B7'}}>GRATIS (Rp0)</span> di atas etalase!
+        <div style={{fontFamily: FONT_FAMILY, fontSize: 26, fontWeight: 900, color: COLORS.primaryDark}}>
+          🎁 Mau coba dulu? Ada versi <span style={{color: '#047857'}}>GRATIS (Rp0)</span> di atas etalase!
         </div>
       </div>
 

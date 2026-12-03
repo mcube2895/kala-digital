@@ -61,7 +61,7 @@ export const Scene5AllTabs: React.FC = () => {
           fontFamily: FONT_FAMILY,
           fontSize: 48,
           fontWeight: 900,
-          color: COLORS.white,
+          color: COLORS.primaryDark,
           textAlign: 'center',
           lineHeight: 1.15,
           marginBottom: 26,
@@ -70,7 +70,7 @@ export const Scene5AllTabs: React.FC = () => {
       >
         7 Tab Otomatis + 7 Grafik
         <br />
-        <span style={{color: COLORS.accentBright}}>Dalam 1 File Rapi!</span>
+        <span style={{color: '#D97706'}}>Dalam 1 File Rapi!</span>
       </div>
 
       <div style={{width: '100%', maxWidth: 960, display: 'flex', flexDirection: 'column', gap: 20}}>
@@ -195,28 +195,30 @@ export const Scene5AllTabs: React.FC = () => {
       >
         <div
           style={{
-            background: 'rgba(16, 185, 129, 0.2)',
-            border: '2px solid #34D399',
-            color: COLORS.white,
+            background: '#ECFDF5',
+            border: `2.5px solid ${COLORS.emerald}`,
+            color: '#065F46',
             fontFamily: FONT_FAMILY,
             fontSize: 24,
-            fontWeight: 800,
+            fontWeight: 900,
             padding: '14px 26px',
             borderRadius: 999,
+            boxShadow: '0 8px 20px rgba(16, 185, 129, 0.14)',
           }}
         >
           💻 Microsoft Excel
         </div>
         <div
           style={{
-            background: 'rgba(250, 204, 21, 0.2)',
-            border: `2px solid ${COLORS.accentBright}`,
-            color: COLORS.white,
+            background: '#FEFCE8',
+            border: `2.5px solid ${COLORS.accent}`,
+            color: '#854D0E',
             fontFamily: FONT_FAMILY,
             fontSize: 24,
-            fontWeight: 800,
+            fontWeight: 900,
             padding: '14px 26px',
             borderRadius: 999,
+            boxShadow: '0 8px 20px rgba(227, 160, 8, 0.16)',
           }}
         >
           📱 Google Sheets (HP)

@@ -11,9 +11,12 @@ interface KalaNarratorProps {
 }
 
 /**
- * Karakter kartun laki-laki yang rapih ("Raka" - Host KalaDigital)
- * Gaya vektor bersih: rambut rapi belah samping, kemeja putih + sweater/blazer Teal KalaDigital,
- * pin emas kecil, mata berkedip natural, mulut berbicara otomatis, dan 5 ekspresi dinamis.
+ * Karakter kartun laki-laki ("Raka" - Host KalaDigital) — Versi Glow-Up:
+ * Ganteng, berwibawa, modern & santai (tanpa kacamata cupu, tanpa dasi/jas kaku):
+ * - Rahang tegas & proporsi dewasa-muda yang karismatik
+ * - Gaya rambut modern bervolume (textured comma/side-sweep)
+ * - Outfit smart-casual santai: jaket/overshirt Deep Teal terbuka + kaos putih crewneck + kalung tipis
+ * - Ekspresi mata & alis tajam penuh percaya diri, kedip natural, dan lip-sync halus
  */
 export const KalaNarrator: React.FC<KalaNarratorProps> = ({
   expression = 'explaining',
@@ -23,286 +26,313 @@ export const KalaNarrator: React.FC<KalaNarratorProps> = ({
 }) => {
   const frame = useCurrentFrame();
 
-  // Gentle breathing / floating animation
-  const bobY = Math.sin(frame * 0.1) * 4;
+  const bobY = Math.sin(frame * 0.09) * 3.5;
   const headTilt =
     expression === 'shocked'
-      ? Math.sin(frame * 0.35) * 3.5
+      ? Math.sin(frame * 0.3) * 2.8
       : expression === 'warning'
-        ? Math.sin(frame * 0.22) * 2.5
-        : Math.sin(frame * 0.08) * 2;
+        ? Math.sin(frame * 0.2) * 2
+        : Math.sin(frame * 0.07) * 1.6;
 
-  // Natural eye blink every ~3 seconds (90 frames)
-  const blinkCycle = frame % 90;
-  const isBlinking = blinkCycle >= 84 && blinkCycle <= 87;
-  const eyeScaleY = isBlinking ? 0.12 : 1;
+  // Natural eye blink
+  const blinkCycle = frame % 96;
+  const isBlinking = blinkCycle >= 91 && blinkCycle <= 94;
+  const eyeScaleY = isBlinking ? 0.1 : 1;
 
-  // Lip-sync mouth cycle when talking
+  // Smooth lip-sync mouth
   const talkPhase = Math.floor(frame / 4) % 4;
-  const mouthOpen = talking ? (talkPhase === 0 ? 4 : talkPhase === 1 ? 11 : talkPhase === 2 ? 7 : 13) : 3;
+  const mouthOpen = talking
+    ? talkPhase === 0
+      ? 3
+      : talkPhase === 1
+        ? 9
+        : talkPhase === 2
+          ? 6
+          : 11
+    : 0;
 
-  // Hand / arm gesture animation
-  const armWave = Math.sin(frame * 0.2) * 8;
-  const pointerBounce = interpolate(Math.sin(frame * 0.25), [-1, 1], [-6, 6]);
+  const gestureBob = interpolate(Math.sin(frame * 0.2), [-1, 1], [-5, 5]);
 
-  // Eyebrow offsets by expression
+  // Confident eyebrow posture
   const leftBrowY =
-    expression === 'shocked' ? -9 : expression === 'warning' ? 3 : expression === 'excited' ? -5 : -2;
+    expression === 'shocked' ? -8 : expression === 'warning' ? 3 : expression === 'excited' ? -4 : -1;
   const rightBrowY =
-    expression === 'shocked' ? -9 : expression === 'warning' ? 3 : expression === 'excited' ? -5 : -2;
-  const leftBrowRotate = expression === 'warning' ? 12 : expression === 'shocked' ? -10 : -3;
-  const rightBrowRotate = expression === 'warning' ? -12 : expression === 'shocked' ? 10 : 3;
+    expression === 'shocked' ? -8 : expression === 'warning' ? 3 : expression === 'excited' ? -4 : -1;
+  const leftBrowRotate = expression === 'warning' ? 11 : expression === 'shocked' ? -7 : 3;
+  const rightBrowRotate = expression === 'warning' ? -11 : expression === 'shocked' ? 7 : -3;
 
   return (
     <div
       style={{
-        width: 340,
-        height: 360,
+        width: 350,
+        height: 375,
         transform: `translateY(${bobY}px) scale(${scale}) scaleX(${flipX ? -1 : 1})`,
         transformOrigin: 'bottom center',
-        filter: 'drop-shadow(0 18px 28px rgba(4, 28, 35, 0.42))',
+        filter: 'drop-shadow(0 16px 26px rgba(15, 76, 92, 0.24))',
       }}
     >
-      <svg viewBox="0 0 340 360" width="340" height="360" fill="none">
+      <svg viewBox="0 0 350 375" width="350" height="375" fill="none">
         <defs>
-          <linearGradient id="blazerGrad" x1="170" y1="205" x2="170" y2="360" gradientUnits="userSpaceOnUse">
+          <linearGradient id="overshirtGrad" x1="175" y1="215" x2="175" y2="375" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#146377" />
-            <stop offset="100%" stopColor={COLORS.primaryDark} />
+            <stop offset="100%" stopColor="#093642" />
           </linearGradient>
-          <linearGradient id="skinGrad" x1="170" y1="75" x2="170" y2="215" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FCD9BD" />
-            <stop offset="100%" stopColor="#F4BE96" />
+          <linearGradient id="teeGrad" x1="175" y1="230" x2="175" y2="375" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#E2E8F0" />
           </linearGradient>
-          <linearGradient id="hairGrad" x1="170" y1="35" x2="170" y2="125" gradientUnits="userSpaceOnUse">
+          <linearGradient id="skinWarm" x1="175" y1="75" x2="175" y2="225" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F5C7A3" />
+            <stop offset="100%" stopColor="#E5A97E" />
+          </linearGradient>
+          <linearGradient id="hairRich" x1="175" y1="30" x2="175" y2="145" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#0F172A" />
-          </linearGradient>
-          <linearGradient id="goldPin" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FDE047" />
-            <stop offset="100%" stopColor={COLORS.accent} />
+            <stop offset="100%" stopColor="#090D16" />
           </linearGradient>
         </defs>
 
-        {/* Subtle circular halo behind character */}
-        <circle cx="170" cy="200" r="136" fill={COLORS.primaryLight} fillOpacity="0.18" />
-        <circle
-          cx="170"
-          cy="200"
-          r="122"
-          stroke={COLORS.accent}
-          strokeOpacity="0.35"
-          strokeWidth="2.5"
-          strokeDasharray="10 10"
-        />
+        {/* Clean modern soft backdrop ring */}
+        <circle cx="175" cy="212" r="136" fill="#0F4C5C" fillOpacity="0.09" />
+        <circle cx="175" cy="212" r="118" stroke={COLORS.accent} strokeOpacity="0.45" strokeWidth="2.5" />
 
-        {/* TORSO / SMART-CASUAL BLAZER */}
+        {/* BROAD CONFIDENT SHOULDERS & SMART-CASUAL OUTFIT (Open Overshirt + White Crewneck Tee) */}
         <g>
-          {/* Main blazer body */}
+          {/* Outer Relaxed Deep Teal Overshirt / Jacket */}
           <path
-            d="M72 355 C72 268, 108 228, 170 228 C232 228, 268 268, 268 355 Z"
-            fill="url(#blazerGrad)"
-            stroke="#062128"
-            strokeWidth="4"
+            d="M54 370 C58 278, 96 234, 175 234 C254 234, 292 278, 296 370 Z"
+            fill="url(#overshirtGrad)"
+            stroke="#06232B"
+            strokeWidth="3.5"
           />
 
-          {/* Crisp white dress shirt V-neck */}
-          <path d="M142 228 L170 292 L198 228 Z" fill={COLORS.white} />
+          {/* Crisp White Relaxed Crewneck T-Shirt Center */}
+          <path
+            d="M134 235 L216 235 L212 370 L138 370 Z"
+            fill="url(#teeGrad)"
+          />
+          {/* Crewneck collar rib */}
+          <path
+            d="M142 238 Q175 266 208 238"
+            stroke="#CBD5E1"
+            strokeWidth="6"
+            strokeLinecap="round"
+            fill="none"
+          />
 
-          {/* Clean Gold Tie */}
-          <path d="M163 236 L177 236 L174 250 L180 284 L170 295 L160 284 L166 250 Z" fill="url(#goldPin)" />
-          <path d="M162 236 L178 236 L175 247 L165 247 Z" fill="#D97706" />
+          {/* Subtle modern minimalist gold chain over tee */}
+          <path
+            d="M150 245 Q175 280 200 245"
+            stroke={COLORS.accent}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.85"
+          />
 
-          {/* Shirt Collar Flaps */}
-          <path d="M142 225 L168 246 L154 256 L136 234 Z" fill={COLORS.neutralLight} stroke="#CBD5E1" strokeWidth="2" />
-          <path d="M198 225 L172 246 L186 256 L204 234 Z" fill={COLORS.neutralLight} stroke="#CBD5E1" strokeWidth="2" />
+          {/* Open Overshirt Collar & Lapel Edges */}
+          <path
+            d="M134 234 L142 370 L118 370 L112 252 Z"
+            fill="#0B414F"
+            stroke="#06232B"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M216 234 L208 370 L232 370 L238 252 Z"
+            fill="#0B414F"
+            stroke="#06232B"
+            strokeWidth="2.5"
+          />
 
-          {/* Blazer Lapels */}
-          <path d="M138 229 L166 294 L145 294 L118 242 Z" fill="#0B3B48" />
-          <path d="M202 229 L174 294 L195 294 L222 242 Z" fill="#0B3B48" />
-
-          {/* KalaDigital Gold Lapel Pin (Hourglass diamond spark) */}
-          <circle cx="206" cy="272" r="8" fill="url(#goldPin)" />
-          <path d="M206 266 L208.5 270.5 L212 272 L208.5 273.5 L206 278 L203.5 273.5 L200 272 L203.5 270.5 Z" fill="#072A33" />
-
-          {/* Pocket Square */}
-          <path d="M214 316 L242 316 L236 304 L224 310 L218 303 Z" fill={COLORS.accentBright} />
-          <line x1="210" y1="316" x2="246" y2="316" stroke="#062128" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Relaxed Chest Pocket Detail on Overshirt */}
+          <rect
+            x="228"
+            y="296"
+            width="38"
+            height="42"
+            rx="7"
+            fill="#0D4B5C"
+            stroke="#06232B"
+            strokeWidth="2.5"
+          />
+          <line x1="228" y1="308" x2="266" y2="308" stroke={COLORS.accent} strokeWidth="2.5" />
         </g>
 
-        {/* NECK */}
-        <rect x="152" y="198" width="36" height="36" rx="14" fill="#EAB086" />
-        <path d="M152 204 Q170 218 188 204 L188 214 Q170 226 152 214 Z" fill="#D4956A" opacity="0.55" />
+        {/* STRONG NECK + SHADOW */}
+        <path d="M152 198 L198 198 L202 244 Q175 258 148 244 Z" fill="#DDA075" />
+        <path d="M152 206 Q175 224 198 206 L198 218 Q175 234 152 218 Z" fill="#C48358" opacity="0.55" />
 
         {/* HEAD GROUP */}
-        <g transform={`rotate(${headTilt} 170 145)`}>
+        <g transform={`rotate(${headTilt} 175 148)`}>
+          {/* Back hair fade / taper */}
+          <path
+            d="M112 135 C106 86, 128 46, 175 44 C222 46, 244 86, 238 135 Z"
+            fill="#090D16"
+          />
+
           {/* Ears */}
-          <ellipse cx="107" cy="148" rx="13" ry="18" fill="#F2B98F" stroke="#C5885F" strokeWidth="2.5" />
-          <ellipse cx="233" cy="148" rx="13" ry="18" fill="#F2B98F" stroke="#C5885F" strokeWidth="2.5" />
-
-          {/* Face shape (friendly clean jawline) */}
           <path
-            d="M112 118 C112 80, 138 66, 170 66 C202 66, 228 80, 228 118 L226 156 C224 192, 198 214, 170 214 C142 214, 116 192, 114 156 Z"
-            fill="url(#skinGrad)"
-            stroke="#C5885F"
-            strokeWidth="3"
+            d="M115 138 C104 138, 102 162, 114 168"
+            fill="#E8AC82"
+            stroke="#B97B52"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M235 138 C246 138, 248 162, 236 168"
+            fill="#E8AC82"
+            stroke="#B97B52"
+            strokeWidth="2.5"
           />
 
-          {/* Soft Cheek Blush */}
-          <ellipse cx="132" cy="166" rx="12" ry="7" fill="#F87171" opacity="0.2" />
-          <ellipse cx="208" cy="166" rx="12" ry="7" fill="#F87171" opacity="0.2" />
-
-          {/* Neat Styled Side-Part Hair */}
+          {/* Sharp, Handsome Chiseled Jawline */}
           <path
-            d="M107 128 C103 86, 122 46, 172 44 C214 42, 238 68, 234 126 C228 106, 218 92, 200 88 C184 96, 152 98, 128 88 C117 98, 112 114, 107 128 Z"
-            fill="url(#hairGrad)"
+            d="M118 116 C118 78, 142 64, 175 64 C208 64, 232 78, 232 116 L229 158 C227 176, 214 194, 194 206 L175 215 L156 206 C136 194, 123 176, 121 158 Z"
+            fill="url(#skinWarm)"
+            stroke="#B97B52"
+            strokeWidth="2.8"
+          />
+
+          {/* Subtle cheekbone / jawline contour shading for authoritative look */}
+          <path
+            d="M126 168 Q145 194 175 206 Q205 194 224 168"
+            stroke="#C8875C"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.35"
+            fill="none"
+          />
+
+          {/* Stylish Modern Textured Comma-Hair / Undercut */}
+          <path
+            d="M113 132 C108 92, 122 46, 168 38 C206 32, 244 54, 238 128 C231 108, 224 94, 212 86 C204 102, 188 108, 174 92 C160 110, 140 114, 126 98 C119 108, 116 118, 113 132 Z"
+            fill="url(#hairRich)"
             stroke="#020617"
-            strokeWidth="3"
+            strokeWidth="2.8"
           />
-          {/* Hair volume & tidy wave highlight */}
+          {/* Modern swept fringe / comma lock */}
           <path
-            d="M138 62 C156 52, 186 52, 206 64"
+            d="M148 56 C168 46, 200 48, 220 68"
+            stroke="#475569"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <path
+            d="M132 76 C150 66, 176 70, 196 64"
             stroke="#334155"
-            strokeWidth="5"
+            strokeWidth="3.5"
             strokeLinecap="round"
-            opacity="0.7"
-          />
-          <path
-            d="M126 78 C144 74, 168 78, 184 72"
-            stroke="#334155"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity="0.55"
+            opacity="0.6"
           />
 
-          {/* Eyebrows */}
+          {/* Defined Strong Eyebrows (Authoritative & Confident) */}
           <path
-            d="M132 122 Q146 116 159 121"
+            d="M132 124 L161 127"
             stroke="#0F172A"
-            strokeWidth="5.5"
+            strokeWidth="6.2"
             strokeLinecap="round"
-            transform={`translate(0 ${leftBrowY}) rotate(${leftBrowRotate} 145 120)`}
+            transform={`translate(0 ${leftBrowY}) rotate(${leftBrowRotate} 146 125)`}
           />
           <path
-            d="M181 121 Q194 116 208 122"
+            d="M189 127 L218 124"
             stroke="#0F172A"
-            strokeWidth="5.5"
+            strokeWidth="6.2"
             strokeLinecap="round"
-            transform={`translate(0 ${rightBrowY}) rotate(${rightBrowRotate} 195 120)`}
+            transform={`translate(0 ${rightBrowY}) rotate(${rightBrowRotate} 204 125)`}
           />
 
-          {/* Eyes */}
-          <g transform={`translate(145 142) scale(1 ${eyeScaleY})`}>
-            <ellipse cx="0" cy="0" rx="11" ry={expression === 'shocked' ? 14 : 11} fill="#FFFFFF" />
-            <circle cx="1.5" cy="0" r={expression === 'shocked' ? 6.5 : 6} fill="#0F172A" />
-            <circle cx="4" cy="-3" r="2.2" fill="#FFFFFF" />
-          </g>
-          <g transform={`translate(195 142) scale(1 ${eyeScaleY})`}>
-            <ellipse cx="0" cy="0" rx="11" ry={expression === 'shocked' ? 14 : 11} fill="#FFFFFF" />
-            <circle cx="-1.5" cy="0" r={expression === 'shocked' ? 6.5 : 6} fill="#0F172A" />
-            <circle cx="1.5" cy="-3" r="2.2" fill="#FFFFFF" />
+          {/* Charismatic Sharp Eyes (No nerdy glasses!) */}
+          <g transform={`translate(148 143) scale(1 ${eyeScaleY})`}>
+            <path
+              d={
+                expression === 'shocked'
+                  ? 'M-12 0 Q0 -13 12 0 Q0 12 -12 0 Z'
+                  : 'M-13 1 Q0 -9 13 1 Q0 9 -13 1 Z'
+              }
+              fill="#FFFFFF"
+            />
+            <circle cx="1" cy="0.5" r={expression === 'shocked' ? 6 : 5.5} fill="#0F172A" />
+            <circle cx="3" cy="-2" r="2" fill="#FFFFFF" />
+            {/* Upper eyelid crease */}
+            <path d="M-13 -1 Q0 -10 13 -1" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" fill="none" />
           </g>
 
-          {/* Smart Thin Glasses (gives neat & trustworthy finance-mentor vibe) */}
-          <rect
-            x="126"
-            y="128"
-            width="38"
-            height="28"
-            rx="10"
-            stroke="#1E293B"
-            strokeWidth="3"
-            fill="#FFFFFF"
-            fillOpacity="0.1"
-          />
-          <rect
-            x="176"
-            y="128"
-            width="38"
-            height="28"
-            rx="10"
-            stroke="#1E293B"
-            strokeWidth="3"
-            fill="#FFFFFF"
-            fillOpacity="0.1"
-          />
-          <line x1="164" y1="141" x2="176" y2="141" stroke="#1E293B" strokeWidth="3" />
+          <g transform={`translate(202 143) scale(1 ${eyeScaleY})`}>
+            <path
+              d={
+                expression === 'shocked'
+                  ? 'M-12 0 Q0 -13 12 0 Q0 12 -12 0 Z'
+                  : 'M-13 1 Q0 -9 13 1 Q0 9 -13 1 Z'
+              }
+              fill="#FFFFFF"
+            />
+            <circle cx="-1" cy="0.5" r={expression === 'shocked' ? 6 : 5.5} fill="#0F172A" />
+            <circle cx="1.5" cy="-2" r="2" fill="#FFFFFF" />
+            <path d="M-13 -1 Q0 -10 13 -1" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          </g>
 
-          {/* Clean Nose */}
-          <path d="M170 148 Q175 160 166 164" stroke="#B77952" strokeWidth="3" strokeLinecap="round" />
+          {/* Clean Straight Nose Bridge */}
+          <path d="M175 138 L178 162 L169 165" stroke="#B07148" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
-          {/* Mouth (expression + lip-sync animated) */}
+          {/* Charismatic Confident Smile / Talking Mouth */}
           {expression === 'shocked' ? (
             <ellipse
-              cx="170"
+              cx="175"
               cy="184"
-              rx="11"
-              ry={talking ? mouthOpen + 3 : 12}
+              rx="10"
+              ry={talking ? mouthOpen + 2 : 10}
               fill="#7F1D1D"
               stroke="#991B1B"
               strokeWidth="2.5"
             />
           ) : expression === 'warning' ? (
             <path
-              d={`M154 186 Q170 ${178 - mouthOpen * 0.4} 186 186`}
+              d={`M158 186 Q175 ${180 - mouthOpen * 0.3} 192 185`}
               stroke="#7F1D1D"
-              strokeWidth="5"
+              strokeWidth="4.8"
               strokeLinecap="round"
             />
-          ) : (
+          ) : talking && mouthOpen > 3 ? (
             <g>
               <path
-                d={`M152 178 Q170 ${183 + mouthOpen * 1.4} 188 178 Q170 ${178 + mouthOpen * 0.4} 152 178 Z`}
+                d={`M156 179 Q175 ${183 + mouthOpen * 1.25} 195 178 Q175 ${179 + mouthOpen * 0.3} 156 179 Z`}
                 fill="#7F1D1D"
               />
-              <path d="M153 178 Q170 183 187 178" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M158 179 Q175 183 193 178" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
             </g>
+          ) : (
+            /* Confident asymmetric smirk */
+            <path
+              d="M158 182 Q176 190 196 178"
+              stroke="#7F1D1D"
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              fill="none"
+            />
           )}
         </g>
 
-        {/* EXPRESSIVE HANDS / GESTURES */}
+        {/* RELAXED CONFIDENT HAND GESTURES */}
         {expression === 'pointing' && (
-          <g transform={`translate(244 ${236 + pointerBounce})`}>
-            {/* Raised neat hand pointing upward/right */}
-            <rect x="6" y="34" width="32" height="44" rx="14" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2.5" />
-            <rect x="14" y="2" width="13" height="40" rx="6.5" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2.5" />
-            <circle cx="11" cy="40" r="7" fill="#F2B98F" />
+          <g transform={`translate(258 ${246 + gestureBob})`}>
+            <rect x="6" y="34" width="32" height="42" rx="14" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2.5" />
+            <rect x="14" y="4" width="12" height="38" rx="6" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2.5" />
           </g>
         )}
 
         {expression === 'warning' && (
-          <g transform={`translate(240 ${232 + armWave * 0.6})`}>
-            {/* Open stop/warning palm */}
-            <rect x="6" y="26" width="38" height="42" rx="14" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2.5" />
-            <rect x="8" y="4" width="9" height="28" rx="4.5" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2" />
-            <rect x="19" y="0" width="9" height="32" rx="4.5" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2" />
-            <rect x="30" y="4" width="9" height="28" rx="4.5" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2" />
-            {/* Small alert spark */}
-            <circle cx="52" cy="8" r="11" fill={COLORS.danger} />
-            <text x="52" y="13" textAnchor="middle" fill="#FFFFFF" fontSize="15" fontWeight="900">
-              !
-            </text>
+          <g transform={`translate(252 ${242 + gestureBob})`}>
+            <rect x="6" y="26" width="38" height="42" rx="14" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2.5" />
+            <rect x="8" y="4" width="9" height="28" rx="4.5" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2" />
+            <rect x="19" y="0" width="9" height="32" rx="4.5" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2" />
+            <rect x="30" y="4" width="9" height="28" rx="4.5" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2" />
           </g>
         )}
 
         {expression === 'excited' && (
-          <g transform={`translate(242 ${234 - Math.abs(armWave) * 0.7})`}>
-            {/* Thumbs up! */}
-            <rect x="6" y="34" width="34" height="36" rx="12" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2.5" />
-            <rect x="12" y="6" width="13" height="34" rx="6.5" fill="url(#skinGrad)" stroke="#C5885F" strokeWidth="2.5" />
-            {/* Gold sparkle */}
-            <path
-              d="M52 12 L55 20 L63 23 L55 26 L52 34 L49 26 L41 23 L49 20 Z"
-              fill={COLORS.accentBright}
-            />
-          </g>
-        )}
-
-        {expression === 'shocked' && (
-          <g>
-            {/* Sweat drop & shock lines */}
-            <path d="M242 98 Q250 112 242 118 Q234 112 242 98 Z" fill="#38BDF8" />
-            <line x1="78" y1="88" x2="96" y2="100" stroke={COLORS.accentBright} strokeWidth="4.5" strokeLinecap="round" />
-            <line x1="72" y1="114" x2="92" y2="118" stroke={COLORS.accentBright} strokeWidth="4.5" strokeLinecap="round" />
+          <g transform={`translate(254 ${244 - Math.abs(gestureBob) * 0.7})`}>
+            <rect x="6" y="34" width="34" height="36" rx="12" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2.5" />
+            <rect x="12" y="6" width="13" height="34" rx="6.5" fill="url(#skinWarm)" stroke="#B97B52" strokeWidth="2.5" />
+            <path d="M52 12 L55 20 L63 23 L55 26 L52 34 L49 26 L41 23 L49 20 Z" fill={COLORS.accent} />
           </g>
         )}
       </svg>

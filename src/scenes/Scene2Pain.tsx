@@ -61,7 +61,7 @@ export const Scene2Pain: React.FC = () => {
           fontFamily: FONT_FAMILY,
           fontSize: 54,
           fontWeight: 900,
-          color: COLORS.white,
+          color: COLORS.primaryDark,
           textAlign: 'center',
           lineHeight: 1.15,
           marginBottom: 34,
@@ -71,7 +71,7 @@ export const Scene2Pain: React.FC = () => {
       >
         Bukan Gajinya Kurang...
         <br />
-        <span style={{color: COLORS.accentBright}}>Tapi Belum Dibagi Posnya!</span>
+        <span style={{color: '#D97706'}}>Tapi Belum Dibagi Posnya!</span>
       </div>
 
       {/* 3 Animated Money Leak Cards */}
@@ -152,15 +152,16 @@ export const Scene2Pain: React.FC = () => {
       <div
         style={{
           marginTop: 34,
-          background: 'rgba(227, 160, 8, 0.16)',
-          border: `2.5px solid ${COLORS.accentBright}`,
+          background: '#FEF3C7',
+          border: `2.5px solid ${COLORS.accent}`,
           borderRadius: 24,
           padding: '20px 34px',
           fontFamily: FONT_FAMILY,
           fontSize: 29,
-          fontWeight: 800,
-          color: COLORS.accentBright,
+          fontWeight: 900,
+          color: '#92400E',
           textAlign: 'center',
+          boxShadow: '0 12px 26px rgba(217, 119, 6, 0.16)',
           transform: `scale(${insightPop})`,
           opacity: insightPop,
         }}

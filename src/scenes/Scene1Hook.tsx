@@ -63,7 +63,7 @@ export const Scene1Hook: React.FC = () => {
           fontFamily: FONT_FAMILY,
           fontSize: 66,
           fontWeight: 900,
-          color: COLORS.white,
+          color: COLORS.primaryDark,
           textAlign: 'center',
           lineHeight: 1.08,
           letterSpacing: '-0.03em',
@@ -74,7 +74,7 @@ export const Scene1Hook: React.FC = () => {
       >
         GAJI SELALU HABIS
         <br />
-        <span style={{color: COLORS.accentBright}}>SEBELUM TGL 20?</span>
+        <span style={{color: '#D97706'}}>SEBELUM TGL 20?</span>
       </div>
 
       {/* Bank App & Calendar Card */}
