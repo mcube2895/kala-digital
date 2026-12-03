@@ -1,0 +1,52 @@
+name: Render KalaDigital Remotion Video & Cover
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render Video 1 (MP4) + Sampul (PNG)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install system FFmpeg & Chromium libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: TypeScript type check
+        run: npm run typecheck
+
+      - name: Prepare voiceover, BGM, and SFX audio
+        run: node scripts/prepare-audio.mjs
+
+      - name: Render Sampul / Cover TikTok & Reels (1080x1920 PNG)
+        run: npx remotion still CoverVideo1 out/sampul-video1.png
+
+      - name: Render Video 1 Gaji Numpang Lewat (1080x1920 MP4)
+        run: npx remotion render Video1GajiNumpangLewat out/video1-gaji-numpang-lewat.mp4 --props=render-props.json --codec=h264 --crf=18
+
+      - name: Upload Video MP4 & Sampul PNG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KalaDigital-Video1-Lengkap
+          path: |
+            out/video1-gaji-numpang-lewat.mp4
+            out/sampul-video1.png
+          retention-days: 30
