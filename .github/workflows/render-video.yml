@@ -33,7 +33,12 @@ jobs:
       - name: TypeScript type check
         run: npm run typecheck
 
-      - name: Prepare voiceover, BGM, and SFX audio
+      - name: Prepare voiceover (Gemini TTS / ElevenLabs / Recorded), BGM, and SFX audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE_NAME: ${{ secrets.GEMINI_VOICE_NAME }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
         run: node scripts/prepare-audio.mjs
 
       - name: Render Sampul / Cover TikTok & Reels (1080x1920 PNG)
