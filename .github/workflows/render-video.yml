@@ -6,10 +6,20 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Pilih video yang ingin dirender'
+        required: true
+        default: 'video1'
+        type: choice
+        options:
+          - video1
+          - video2
+          - all
 
 jobs:
   render:
-    name: Render Video 1 (MP4) + Sampul (PNG)
+    name: Render KalaDigital Video (MP4) + Sampul (PNG)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -33,26 +43,56 @@ jobs:
       - name: TypeScript type check
         run: npm run typecheck
 
-      - name: Prepare voiceover (Gemini TTS / ElevenLabs / Recorded), BGM, and SFX audio
+      # ==================== VIDEO 1 (DEFAULT) ====================
+      - name: Prepare audio for Video 1 (Gemini TTS 1-Call + Upbeat BGM + SFX)
+        if: ${{ github.event.inputs.target == 'video1' || github.event.inputs.target == 'all' || github.event_name == 'push' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE_NAME: ${{ secrets.GEMINI_VOICE_NAME }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-        run: node scripts/prepare-audio.mjs
+        run: node scripts/prepare-audio.mjs video1
 
-      - name: Render Sampul / Cover TikTok & Reels (1080x1920 PNG)
+      - name: Render Sampul Video 1 (1080x1920 PNG)
+        if: ${{ github.event.inputs.target == 'video1' || github.event.inputs.target == 'all' || github.event_name == 'push' }}
         run: npx remotion still CoverVideo1 out/sampul-video1.png
 
       - name: Render Video 1 Gaji Numpang Lewat (1080x1920 MP4)
-        run: npx remotion render Video1GajiNumpangLewat out/video1-gaji-numpang-lewat.mp4 --props=render-props.json --codec=h264 --crf=18
+        if: ${{ github.event.inputs.target == 'video1' || github.event.inputs.target == 'all' || github.event_name == 'push' }}
+        run: npx remotion render Video1GajiNumpangLewat out/video1-gaji-numpang-lewat.mp4 --props=render-props-video1.json --codec=h264 --crf=18
 
-      - name: Upload Video MP4 & Sampul PNG Artifact
+      - name: Upload Video 1 Artifact
+        if: ${{ github.event.inputs.target == 'video1' || github.event.inputs.target == 'all' || github.event_name == 'push' }}
         uses: actions/upload-artifact@v4
         with:
           name: KalaDigital-Video1-Lengkap
           path: |
             out/video1-gaji-numpang-lewat.mp4
             out/sampul-video1.png
-            public/audio/vo_video1_ready.mp3 
+            public/audio/vo_video1_ready.mp3
+          retention-days: 30
+
+      # ==================== VIDEO 2 (OPTIONAL VIA RUN WORKFLOW) ====================
+      - name: Prepare audio for Video 2 (Gemini TTS 1-Call + Upbeat BGM + SFX)
+        if: ${{ github.event.inputs.target == 'video2' || github.event.inputs.target == 'all' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE_NAME: ${{ secrets.GEMINI_VOICE_NAME }}
+        run: node scripts/prepare-audio.mjs video2
+
+      - name: Render Sampul Video 2 (1080x1920 PNG)
+        if: ${{ github.event.inputs.target == 'video2' || github.event.inputs.target == 'all' }}
+        run: npx remotion still CoverVideo2 out/sampul-video2.png
+
+      - name: Render Video 2 Gaji + Cicilan (1080x1920 MP4)
+        if: ${{ github.event.inputs.target == 'video2' || github.event.inputs.target == 'all' }}
+        run: npx remotion render Video2GajiCicilan out/video2-gaji-punya-cicilan.mp4 --props=render-props-video2.json --codec=h264 --crf=18
+
+      - name: Upload Video 2 Artifact
+        if: ${{ github.event.inputs.target == 'video2' || github.event.inputs.target == 'all' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KalaDigital-Video2-Lengkap
+          path: |
+            out/video2-gaji-punya-cicilan.mp4
+            out/sampul-video2.png
+            public/audio/vo_video2_ready.mp3
           retention-days: 30
