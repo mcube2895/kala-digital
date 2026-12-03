@@ -104,12 +104,12 @@ export const Video1GajiNumpangLewat: React.FC<Video1Props> = ({
         <Scene6CTA />
       </Sequence>
 
-      {/* Neat Cartoon Male Narrator ("Raka") positioned cleanly at bottom-right */}
+      {/* Cool Capped Male Narrator ("Raka") positioned in TikTok/Reels-safe BOTTOM-LEFT zone! */}
       <div
         style={{
           position: 'absolute',
-          right: 26,
-          bottom: 430,
+          left: 24,
+          bottom: 435,
           zIndex: 35,
           pointerEvents: 'none',
         }}

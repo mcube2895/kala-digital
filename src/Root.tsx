@@ -6,6 +6,8 @@ import {
   Video1Props,
 } from './compositions/Video1GajiNumpangLewat';
 import {CoverVideo1} from './compositions/CoverVideo1';
+import {Video2GajiCicilan} from './compositions/Video2GajiCicilan';
+import {CoverVideo2} from './compositions/CoverVideo2';
 import {
   VIDEO1_DURATION_FRAMES,
   VIDEO_FPS,
@@ -18,7 +20,7 @@ loadFont('normal', {
   subsets: ['latin'],
 });
 
-const defaultVideo1Props: Video1Props = {
+const defaultVideoProps: Video1Props = {
   hasVoiceover: false,
   hasBgm: true,
   hasSfx: true,
@@ -27,6 +29,7 @@ const defaultVideo1Props: Video1Props = {
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* VIDEO 1: Gaji Numpang Lewat */}
       <Composition
         id="Video1GajiNumpangLewat"
         component={Video1GajiNumpangLewat}
@@ -34,17 +37,34 @@ export const RemotionRoot: React.FC = () => {
         fps={VIDEO_FPS}
         width={VIDEO_WIDTH}
         height={VIDEO_HEIGHT}
-        defaultProps={defaultVideo1Props}
-        calculateMetadata={({props}) => {
-          return {
-            durationInFrames: props.totalFrames ?? VIDEO1_DURATION_FRAMES,
-          };
-        }}
+        defaultProps={defaultVideoProps}
+        calculateMetadata={({props}) => ({
+          durationInFrames: props.totalFrames ?? VIDEO1_DURATION_FRAMES,
+        })}
       />
-
       <Still
         id="CoverVideo1"
         component={CoverVideo1}
+        width={VIDEO_WIDTH}
+        height={VIDEO_HEIGHT}
+      />
+
+      {/* VIDEO 2: Simulasi Gaji + Punya Cicilan Tetap Bisa Nabung */}
+      <Composition
+        id="Video2GajiCicilan"
+        component={Video2GajiCicilan}
+        durationInFrames={1860}
+        fps={VIDEO_FPS}
+        width={VIDEO_WIDTH}
+        height={VIDEO_HEIGHT}
+        defaultProps={defaultVideoProps}
+        calculateMetadata={({props}) => ({
+          durationInFrames: props.totalFrames ?? 1860,
+        })}
+      />
+      <Still
+        id="CoverVideo2"
+        component={CoverVideo2}
         width={VIDEO_WIDTH}
         height={VIDEO_HEIGHT}
       />

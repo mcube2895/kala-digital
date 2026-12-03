@@ -3,21 +3,20 @@ import {Img, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion
 import {COLORS, FONT_FAMILY} from '../theme';
 
 /**
- * Scene 6 (47 - 58s | 330 frames):
- * OFFER + LEAD MAGNET + LYNK.ID CTA:
- * Thumbnail produk resmi, coret harga Rp129.000 -> Rp49.000 sekali bayar selamanya,
- * bonus info versi GRATIS Rp0 di paling atas, dan tombol CTA lynk.id/kaladigital.id!
+ * Scene 6 (Offer + Lead Magnet + Lynk.id CTA — High-Motion Upgrade):
+ * Kartu produk melayang halus + promo Rp49rb pop-in + badge GRATIS Rp0 + tombol CTA berdenyut!
  */
 export const Scene6CTA: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
-  const productPop = spring({frame, fps, config: {damping: 14, stiffness: 160}});
-  const pricePop = spring({frame: Math.max(0, frame - 35), fps, config: {damping: 12, stiffness: 190}});
-  const freePop = spring({frame: Math.max(0, frame - 150), fps, config: {damping: 14, stiffness: 180}});
-  const ctaPop = spring({frame: Math.max(0, frame - 285), fps, config: {damping: 12, stiffness: 200}});
+  const productPop = spring({frame, fps, config: {damping: 12, stiffness: 170}});
+  const pricePop = spring({frame: Math.max(0, frame - 24), fps, config: {damping: 10, stiffness: 200}});
+  const freePop = spring({frame: Math.max(0, frame - 90), fps, config: {damping: 12, stiffness: 180}});
+  const ctaPop = spring({frame: Math.max(0, frame - 140), fps, config: {damping: 11, stiffness: 210}});
 
-  const ctaPulse = 1 + Math.sin(frame * 0.22) * 0.035;
+  const floatY = Math.sin(frame * 0.11) * 5;
+  const ctaPulse = 1 + Math.sin(frame * 0.25) * 0.04;
 
   return (
     <div
@@ -32,7 +31,7 @@ export const Scene6CTA: React.FC = () => {
         paddingRight: 50,
       }}
     >
-      {/* Product Preview Card */}
+      {/* Floating Product Preview Card */}
       <div
         style={{
           width: '100%',
@@ -40,12 +39,12 @@ export const Scene6CTA: React.FC = () => {
           background: COLORS.white,
           borderRadius: 34,
           padding: 28,
-          boxShadow: '0 28px 64px rgba(0, 0, 0, 0.48)',
+          boxShadow: '0 26px 56px rgba(15, 76, 92, 0.2)',
           border: `4px solid ${COLORS.accent}`,
           display: 'flex',
           gap: 28,
           alignItems: 'center',
-          transform: `scale(${0.92 + productPop * 0.08})`,
+          transform: `translateY(${floatY}px) scale(${0.92 + productPop * 0.08})`,
           opacity: productPop,
         }}
       >
@@ -89,7 +88,6 @@ export const Scene6CTA: React.FC = () => {
             Kala Personal Finance & Budgeting Pro
           </div>
 
-          {/* Price Slash Block */}
           <div style={{transform: `scale(${pricePop})`, transformOrigin: 'left center'}}>
             <div
               style={{
@@ -105,7 +103,7 @@ export const Scene6CTA: React.FC = () => {
             <div
               style={{
                 fontFamily: FONT_FAMILY,
-                fontSize: 58,
+                fontSize: 60,
                 fontWeight: 900,
                 color: COLORS.primary,
                 lineHeight: 1.05,
@@ -138,9 +136,6 @@ export const Scene6CTA: React.FC = () => {
           border: `2.5px solid ${COLORS.emerald}`,
           borderRadius: 24,
           padding: '20px 30px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
           boxShadow: '0 10px 24px rgba(16, 185, 129, 0.14)',
           transform: `translateY(${(1 - freePop) * 28}px)`,
           opacity: freePop,
@@ -154,18 +149,18 @@ export const Scene6CTA: React.FC = () => {
       {/* Pulsing Lynk.id CTA Button */}
       <div
         style={{
-          marginTop: 28,
-          background: `linear-gradient(135deg, ${COLORS.accentBright}, ${COLORS.accent})`,
-          color: COLORS.primaryDeep,
+          marginTop: 26,
+          background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
+          color: COLORS.white,
           borderRadius: 999,
-          padding: '24px 52px',
-          boxShadow: '0 20px 44px rgba(227, 160, 8, 0.5)',
+          padding: '24px 54px',
+          boxShadow: '0 20px 44px rgba(15, 76, 92, 0.35)',
           textAlign: 'center',
           transform: `scale(${ctaPop * ctaPulse})`,
           opacity: ctaPop,
         }}
       >
-        <div style={{fontFamily: FONT_FAMILY, fontSize: 22, fontWeight: 800, letterSpacing: '0.04em'}}>
+        <div style={{fontFamily: FONT_FAMILY, fontSize: 22, fontWeight: 800, color: COLORS.accentBright}}>
           KLIK LINK DI BIO @KALADIGITAL.ID
         </div>
         <div style={{fontFamily: FONT_FAMILY, fontSize: 40, fontWeight: 900, marginTop: 4}}>
